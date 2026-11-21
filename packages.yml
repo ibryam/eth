@@ -5,5 +5,3 @@ packages:
     version: 1.4.1
   - package: dbt-labs/audit_helper
     version: 0.14.0
-  - package: windsor-ai/dbt_facebook_ads
-    version: 0.0.2
