@@ -46,12 +46,16 @@ models:
         - power_bi
         - report
       +schema: marts
-
-  # Facebook Ads package is installed but not used in this project
-  dbt_facebook_ads:
-    +enabled: false
-
-
+      analytics:
+        stablecoin_activity_per_day:
+          +post-hook:
+            - GRANT USAGE ON DATABASE DBT TO ROLE TESTER;
+            - GRANT USAGE ON SCHEMA DBT.DBT_IBRYAM_MARTS TO ROLE TESTER;
+            - GRANT USAGE ON DATABASE DBT TO ROLE BA;
+            - GRANT USAGE ON SCHEMA DBT.DBT_IBRYAM_MARTS TO ROLE BA;
+            - "{{ create_latest_version_view() }}"
+          +grants:
+            select: ['BA']
 
 vars:
   token_name_var: 'chainlink'

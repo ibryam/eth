@@ -1,6 +1,7 @@
 {{
   config(
-    tags = ['stablecoin']
+    tags = ['stablecoin'],
+    grants = {'+select': ['TESTER']}
     )
 }}
 
