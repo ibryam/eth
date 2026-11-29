@@ -1,13 +1,13 @@
 eth:
   outputs:
     ci:
-      account: NHCQBBF-HK32540
+      account: "{{ env_var('DBT_SNOWFLAKE_IDENTIFIER')}}"
       database: CI
       private_key_path: "{{ env_var('DBT_PRIVATE_KEY_PATH')}}"
-      role: ACCOUNTADMIN
+      role: "{{ env_var('DBT_SNOWFLAKE_ROLE')}}"
       schema: CI_SCHEMA
       threads: 1
       type: snowflake
-      user: ibryammm
+      user: "{{ env_var('DBT_SNOWFLAKE_USER')}}" 
       warehouse: COMPUTE_WH
   target: ci
