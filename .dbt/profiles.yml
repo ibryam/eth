@@ -1,0 +1,13 @@
+eth:
+  outputs:
+    ci:
+      account: NHCQBBF-HK32540
+      database: CI
+      private_key_path: "{{ env_var('DBT_PRIVATE_KEY_PATH')}}"
+      role: ACCOUNTADMIN
+      schema: CI_SCHEMA
+      threads: 1
+      type: snowflake
+      user: ibryammm
+      warehouse: COMPUTE_WH
+  target: ci
