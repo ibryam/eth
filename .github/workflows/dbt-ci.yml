@@ -49,10 +49,11 @@ jobs:
 
       - name: create state mafifest from master
         run:
-          mkdir -p state
+
           git checkout master
           dbt deps
           dbt parse --target prod
+          mkdir -p state
           cp target/manifest.json state/manifest.json
           git checkout -
 
