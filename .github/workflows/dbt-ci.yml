@@ -47,9 +47,8 @@ jobs:
       - name: Run dbt debug
         run: dbt debug --target ci
 
-      - name: create state mafifest from master
-        run:
-
+      - name: Create state manifest from master
+        run: |
           git checkout master
           dbt deps
           dbt parse --target prod
@@ -61,10 +60,10 @@ jobs:
       - name: Clone impacted incremental models into PR schema
         run: |
           dbt clone \
-          --target ci\
-          --state ./state ci\
-          --defer \
-          --select "state:modified+,config.materialized:incremental,state:old"
+            --target ci \
+            --state ./state \
+            --defer \
+            --select "state:modified+,config.materialized:incremental,state:old"
 
       #--- Then slim build ---#
 
