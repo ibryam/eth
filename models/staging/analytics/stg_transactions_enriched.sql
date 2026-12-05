@@ -31,7 +31,9 @@ case
     when tt.transaction_hash is not null then 'token_transfer'
     when t.input = '0x' and t.value > 0 then 'plain_eth_transfer'
     else 'other'
-end as transactions_category
+end as transactions_category,
+
+1 as new_field_2
 
 from {{ ref('stg_transactions')}} t
 
