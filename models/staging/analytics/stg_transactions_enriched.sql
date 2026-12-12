@@ -42,7 +42,7 @@ left join token_transfer_agg tt on t.hash = tt.transaction_hash
 
 {%if is_incremental()%}
 
-where date >= (select max(date)from {{ this }}) 
+where date > (select max(date) from {{ this }}) 
 
 {% endif %}
 )
