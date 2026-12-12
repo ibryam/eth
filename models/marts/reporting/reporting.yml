@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per calendar day across the loaded transaction range.
+    columns:
+      - name: date
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_stablecoin
+    description: One row per stablecoin tracked in the stablecoins seed.
+    columns:
+      - name: token_address
+        data_tests:
+          - unique
+          - not_null

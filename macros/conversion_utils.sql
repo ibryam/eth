@@ -1,4 +1,4 @@
-{% macro ethereum_conversation(column_name) %}
+{% macro ethereum_conversion(column_name) %}
 
 
 sum( {{ column_name }} )/1e18
@@ -6,7 +6,7 @@ sum( {{ column_name }} )/1e18
 {% endmacro %}
 
 
-{% macro stablecoin_conversation(column_name) %}
+{% macro stablecoin_conversion(column_name) %}
 
 
 sum( {{ column_name }} )/1e6
@@ -16,7 +16,7 @@ sum( {{ column_name }} )/1e6
 
 
 
-{% macro conversation(column_name, factor)%}
+{% macro conversion(column_name, factor)%}
 
 sum( {{column_name}} / power(10, {{factor}}))
 

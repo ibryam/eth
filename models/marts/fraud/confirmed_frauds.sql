@@ -1,7 +1,8 @@
 
 {{
   config(
-    group = 'fraud_risk'
+    group = 'fraud_risk',
+    access = 'private'
     )
 }}
 

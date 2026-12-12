@@ -11,7 +11,7 @@ t.date,
 t.token_address,
 s.type,
 s.symbol,
-{{ conversation('t.value', 's.decimals')}} as total_usd_value
+{{ conversion('t.value', 's.decimals')}} as total_usd_value
  --based on decimals Other Info  Token Contract (WITH 6 Decimals) from https://etherscan.io/token/0xdAC17F958D2ee523a2206206994597C13D831ec7
 
 
