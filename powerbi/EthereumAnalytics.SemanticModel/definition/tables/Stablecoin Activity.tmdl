@@ -1,0 +1,79 @@
+table 'Stablecoin Activity'
+	lineageTag: 1d9d490e-ef34-49fa-8f53-77aa6264d7d6
+
+	measure 'Stablecoin Volume' = SUM('Stablecoin Activity'[USD Value])
+		formatString: \$#,0
+		lineageTag: 1fb425a4-430e-487f-91a1-64fb513cbf03
+
+	column Date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		isHidden
+		lineageTag: 46432709-73c9-49b9-9207-90fd6be976bd
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Token Address'
+		dataType: string
+		isHidden
+		lineageTag: 14823bf1-09a6-4e2c-b44a-81d3bd89b9ec
+		summarizeBy: none
+		sourceColumn: Token Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		isHidden
+		lineageTag: 5ee29694-4079-45a6-b2f1-96e788b8f13d
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbol
+		dataType: string
+		isHidden
+		lineageTag: 6832ebf0-1980-4098-b99b-901d94ce05f8
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'USD Value'
+		dataType: double
+		formatString: \$#,0
+		isHidden
+		lineageTag: 60769335-87e6-49fc-b226-15072ddf19dd
+		summarizeBy: sum
+		sourceColumn: USD Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Stablecoin Activity' = m
+		mode: import
+		source =
+				let
+				    FromSnowflake = () =>
+				        let
+				            Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+				            Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				            Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				            Tbl = Sch{[Name = "STABLECOIN_ACTIVITY_PER_DAY_V1", Kind = "Table"]}[Data]
+				        in
+				            Tbl,
+				    FromCsv = () =>
+				        let
+				            Raw = Csv.Document(File.Contents(CsvFolder & "stablecoin_activity_per_day_v1.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				            Promoted = Table.PromoteHeaders(Raw, [PromoteAllScalars = true])
+				        in
+				            Promoted,
+				    Source = if DataSource = "Snowflake" then FromSnowflake() else FromCsv(),
+				    Typed = Table.TransformColumnTypes(Source, {{"DATE", type date}, {"TOKEN_ADDRESS", type text}, {"TYPE", type text}, {"SYMBOL", type text}, {"TOTAL_USD_VALUE", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"DATE", "Date"}, {"TOKEN_ADDRESS", "Token Address"}, {"TYPE", "Type"}, {"SYMBOL", "Symbol"}, {"TOTAL_USD_VALUE", "USD Value"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,11 @@
+relationship rel_eth_date
+	fromColumn: 'ETH Activity'.Date
+	toColumn: Date.Date
+
+relationship rel_stable_date
+	fromColumn: 'Stablecoin Activity'.Date
+	toColumn: Date.Date
+
+relationship rel_stable_coin
+	fromColumn: 'Stablecoin Activity'.'Token Address'
+	toColumn: Stablecoin.'Token Address'

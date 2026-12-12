@@ -1,0 +1,63 @@
+table Stablecoin
+	lineageTag: e6b8baf3-39d7-4110-8ff4-18d1d8c9d499
+
+	column 'Token Address'
+		dataType: string
+		isHidden
+		lineageTag: 90846cdf-b396-4b9a-8e49-5f71ec045e87
+		summarizeBy: none
+		sourceColumn: Token Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbol
+		dataType: string
+		lineageTag: 00bca1e1-cc75-4510-ad53-c08fdeaefb9b
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		lineageTag: d17bc92c-e94c-40cb-ac32-b3be7c5c126c
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Decimals
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 9b194f7d-cd74-45a8-861c-8ee5ec7679c6
+		summarizeBy: none
+		sourceColumn: Decimals
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Stablecoin = m
+		mode: import
+		source =
+				let
+				    FromSnowflake = () =>
+				        let
+				            Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+				            Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				            Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				            Tbl = Sch{[Name = "DIM_STABLECOIN", Kind = "Table"]}[Data]
+				        in
+				            Tbl,
+				    FromCsv = () =>
+				        let
+				            Raw = Csv.Document(File.Contents(CsvFolder & "dim_stablecoin.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				            Promoted = Table.PromoteHeaders(Raw, [PromoteAllScalars = true])
+				        in
+				            Promoted,
+				    Source = if DataSource = "Snowflake" then FromSnowflake() else FromCsv(),
+				    Typed = Table.TransformColumnTypes(Source, {{"TOKEN_ADDRESS", type text}, {"SYMBOL", type text}, {"TYPE", type text}, {"DECIMALS", Int64.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"TOKEN_ADDRESS", "Token Address"}, {"SYMBOL", "Symbol"}, {"TYPE", "Type"}, {"DECIMALS", "Decimals"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
