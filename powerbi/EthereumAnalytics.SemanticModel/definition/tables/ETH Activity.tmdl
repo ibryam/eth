@@ -1,0 +1,84 @@
+table 'ETH Activity'
+	lineageTag: 4d266a64-cbc8-4ca6-8443-10c4c47520f1
+
+	measure 'Total Transactions' = SUM('ETH Activity'[Transactions])
+		formatString: #,0
+		lineageTag: 0c598f68-1810-4469-b127-8ed566ca99c9
+
+	measure 'ETH Transferred' = SUM('ETH Activity'[ETH Value])
+		formatString: #,0
+		lineageTag: 261f9572-c2a8-4eb5-b00d-26992217f60c
+
+	measure 'Avg Daily Transactions' = AVERAGEX(VALUES('Date'[Date]), [Total Transactions])
+		formatString: #,0
+		lineageTag: cd32768f-dc76-445c-923c-6ce8f2e95220
+
+	measure 'Contract Deployments' = CALCULATE([Total Transactions], 'ETH Activity'[Category] = "Contract creation")
+		formatString: #,0
+		lineageTag: 7acf5303-70de-478a-8f07-b9cadb0c9579
+
+	column Date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		isHidden
+		lineageTag: e4fe2d2d-6a98-42c4-af39-0b4c3b3a7e1b
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: cb292511-9c5c-43b7-a5c9-c56d8f3ada1f
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Transactions
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 4adc6c09-1018-4d36-aa9b-7368424304f9
+		summarizeBy: sum
+		sourceColumn: Transactions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ETH Value'
+		dataType: double
+		formatString: #,0
+		isHidden
+		lineageTag: c98116db-473e-4cf4-a72e-ec692a234136
+		summarizeBy: sum
+		sourceColumn: ETH Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ETH Activity' = m
+		mode: import
+		source =
+				let
+				    FromSnowflake = () =>
+				        let
+				            Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+				            Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				            Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				            Tbl = Sch{[Name = "ETH_ACTIVITY_PER_DAY", Kind = "Table"]}[Data]
+				        in
+				            Tbl,
+				    FromCsv = () =>
+				        let
+				            Raw = Csv.Document(File.Contents(CsvFolder & "eth_activity_per_day.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				            Promoted = Table.PromoteHeaders(Raw, [PromoteAllScalars = true])
+				        in
+				            Promoted,
+				    Source = if DataSource = "Snowflake" then FromSnowflake() else FromCsv(),
+				    Typed = Table.TransformColumnTypes(Source, {{"DATE", type date}, {"TRANSACTIONS_CATEGORY", type text}, {"TX_COUNT", Int64.Type}, {"SUM_VALUE_ETHEREUM", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"DATE", "Date"}, {"TRANSACTIONS_CATEGORY", "Category"}, {"TX_COUNT", "Transactions"}, {"SUM_VALUE_ETHEREUM", "ETH Value"}}),
+				    Labels = [token_transfer = "Token transfer", plain_eth_transfer = "Plain ETH transfer", contract_creation = "Contract creation", other = "Other"],
+				    Labelled = Table.TransformColumns(Renamed, {{"Category", each Record.FieldOrDefault(Labels, _, _), type text}})
+				in
+				    Labelled
+
+	annotation PBI_ResultType = Table

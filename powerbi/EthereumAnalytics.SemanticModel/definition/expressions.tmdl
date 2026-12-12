@@ -1,0 +1,29 @@
+expression DataSource = "CSV" meta [IsParameterQuery=true, List={"CSV", "Snowflake"}, DefaultValue="CSV", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bfc4f547-73e3-429b-9ee2-88dc3a18741c
+
+	annotation PBI_ResultType = Text
+
+expression CsvFolder = "D:\00.Projects\ehterium-project\eth\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 849fba34-c452-4735-837d-1e1b221a25c4
+
+	annotation PBI_ResultType = Text
+
+expression SnowflakeServer = "YOUR_ACCOUNT.snowflakecomputing.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4c1a3ce6-802a-40f3-a9e7-66afc5c03bf5
+
+	annotation PBI_ResultType = Text
+
+expression SnowflakeWarehouse = "COMPUTE_WH" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 812b4cbf-23a4-43e8-a326-2c474708160f
+
+	annotation PBI_ResultType = Text
+
+expression SnowflakeDatabase = "PROD" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0a1d69cb-e3f6-424e-8203-8f8163ac68ad
+
+	annotation PBI_ResultType = Text
+
+expression SnowflakeSchema = "PROD_SCHEMA_MARTS" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8e3d46cf-b659-46bb-a537-938b713af415
+
+	annotation PBI_ResultType = Text

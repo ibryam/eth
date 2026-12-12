@@ -1,0 +1,111 @@
+table Date
+	lineageTag: 6da2e77d-dbed-4b63-aa81-33d3600cb8e2
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: e2673b80-cd17-4e68-a8cd-72c046302be0
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c4ec04a-9fc5-417c-b978-1a22b43f8fcc
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 1105d6e4-4d47-4cea-85cf-d3cd8fcf742a
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: e7d8433e-cd61-47e9-93b6-43c3d3ef1330
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 3ad623b3-f859-46a8-9ce8-e4f5e514da74
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week of Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: c4870073-1fb4-4eaf-96f7-bf4c25d724bc
+		summarizeBy: none
+		sourceColumn: Week of Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: bbf388ab-58bd-4c30-9411-b66f59892ff3
+		summarizeBy: none
+		sourceColumn: Day of Week
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: 4970d24f-236e-4bd1-9963-db8f954244ba
+		summarizeBy: none
+		sourceColumn: Day Name
+		sortByColumn: 'Day of Week'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Weekend'
+		dataType: boolean
+		lineageTag: bef9e303-7769-47ac-9a50-bcffcb59186b
+		summarizeBy: none
+		sourceColumn: Is Weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    FromSnowflake = () =>
+				        let
+				            Source = Snowflake.Databases(SnowflakeServer, SnowflakeWarehouse),
+				            Db = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+				            Sch = Db{[Name = SnowflakeSchema, Kind = "Schema"]}[Data],
+				            Tbl = Sch{[Name = "DIM_DATE", Kind = "Table"]}[Data]
+				        in
+				            Tbl,
+				    FromCsv = () =>
+				        let
+				            Raw = Csv.Document(File.Contents(CsvFolder & "dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				            Promoted = Table.PromoteHeaders(Raw, [PromoteAllScalars = true])
+				        in
+				            Promoted,
+				    Source = if DataSource = "Snowflake" then FromSnowflake() else FromCsv(),
+				    Typed = Table.TransformColumnTypes(Source, {{"DATE", type date}, {"YEAR", Int64.Type}, {"QUARTER", Int64.Type}, {"MONTH", Int64.Type}, {"MONTH_NAME", type text}, {"WEEK_OF_YEAR", Int64.Type}, {"DAY_OF_WEEK", Int64.Type}, {"DAY_NAME", type text}, {"IS_WEEKEND", type logical}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"DATE", "Date"}, {"YEAR", "Year"}, {"QUARTER", "Quarter"}, {"MONTH", "Month"}, {"MONTH_NAME", "Month Name"}, {"WEEK_OF_YEAR", "Week of Year"}, {"DAY_OF_WEEK", "Day of Week"}, {"DAY_NAME", "Day Name"}, {"IS_WEEKEND", "Is Weekend"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
